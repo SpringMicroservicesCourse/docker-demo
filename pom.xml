@@ -6,59 +6,25 @@
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
 		<version>3.4.5</version>
-		<relativePath/> <!-- lookup parent from repository -->
+		<relativePath/>
 	</parent>
-	<groupId>tw.fengqing.spring.springbucks</groupId>
-	<artifactId>waiter-service</artifactId>
+	<groupId>tw.fengqing.spring.springbucks.waiter</groupId>
+	<artifactId>docker-demo</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>waiter-service</name>
+	<name>docker-demo</name>
 	<description>Demo project for Spring Boot</description>
 
 	<properties>
 		<java.version>21</java.version>
-		<!-- 自定義版本覆蓋：使用較新版本的 joda-money 以獲得更好的貨幣處理功能 -->
 		<joda-money.version>2.0.2</joda-money.version>
-		<!-- 自定義版本覆蓋：使用較新版本的 commons-lang3 以獲得更好的工具類功能 -->
-		<commons-lang3.version>3.17.0</commons-lang3.version>
-		<!-- HTTP 客戶端版本統一管理 -->
-		<httpclient5.version>5.3.1</httpclient5.version>
-		<!-- Hibernate 相關套件版本統一管理 -->
-		<hibernate6.version>2.19.1</hibernate6.version>
-		<!-- Docker 相關配置 -->
-		<docker.image.prefix>springbucks</docker.image.prefix>
-		<!-- Docker 為了相容性 必須使用 1.4.6版本搭配 jnr-unixsocket 0.38.14版本 以免image打包失敗-->
+
+		<!-- Docker 相關配置：為了相容性必須使用 1.4.6版本搭配 jnr-unixsocket 0.38.14版本，以免image打包失敗 -->
 		<dockerfile-maven-plugin.version>1.4.6</dockerfile-maven-plugin.version>
 		<jnr-unixsocket.version>0.38.14</jnr-unixsocket.version>
+		<docker.image.prefix>springbucks</docker.image.prefix>
 	</properties>
 
-	<!-- 統一版本管理區塊 -->
-	<dependencyManagement>
-		<dependencies>
-			<!-- 自定義版本覆蓋：貨幣處理套件 -->
-			<dependency>
-				<groupId>org.joda</groupId>
-				<artifactId>joda-money</artifactId>
-				<version>${joda-money.version}</version>
-			</dependency>
-			
-			<!-- 自定義版本覆蓋：Apache Commons 工具類 -->
-			<dependency>
-				<groupId>org.apache.commons</groupId>
-				<artifactId>commons-lang3</artifactId>
-				<version>${commons-lang3.version}</version>
-			</dependency>
-			
-			<!-- Jackson Hibernate 支援套件 -->
-			<dependency>
-				<groupId>com.fasterxml.jackson.datatype</groupId>
-				<artifactId>jackson-datatype-hibernate6</artifactId>
-				<version>${hibernate6.version}</version>
-			</dependency>
-		</dependencies>
-	</dependencyManagement>
-
 	<dependencies>
-		<!-- Spring Boot 預設依賴，不指定版本 -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-cache</artifactId>
@@ -75,46 +41,32 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-actuator</artifactId>
 		</dependency>
-		
-		<!-- Jakarta Validation 依賴 -->
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-validation</artifactId>
-		</dependency>
-
-		<!-- 使用 dependencyManagement 中定義的版本 -->
 		<dependency>
 			<groupId>org.joda</groupId>
 			<artifactId>joda-money</artifactId>
 		</dependency>
-		
-		<!-- Jackson Hibernate 類型支援 -->
 		<dependency>
 			<groupId>com.fasterxml.jackson.datatype</groupId>
 			<artifactId>jackson-datatype-hibernate6</artifactId>
 		</dependency>
-
-		<!-- Apache Commons 工具類 -->
 		<dependency>
 			<groupId>org.apache.commons</groupId>
 			<artifactId>commons-lang3</artifactId>
 		</dependency>
-
-		<!-- 資料庫相關依賴 -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-validation</artifactId>
+		</dependency>
 		<dependency>
 			<groupId>com.h2database</groupId>
 			<artifactId>h2</artifactId>
 			<scope>runtime</scope>
 		</dependency>
-		
-		<!-- 開發工具 -->
 		<dependency>
 			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>
 			<optional>true</optional>
 		</dependency>
-		
-		<!-- 測試依賴 -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-test</artifactId>
@@ -122,14 +74,22 @@
 		</dependency>
 	</dependencies>
 
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>org.joda</groupId>
+				<artifactId>joda-money</artifactId>
+				<version>${joda-money.version}</version>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+
 	<build>
 		<plugins>
-			<!-- Spring Boot Maven 插件 -->
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
 			</plugin>
-			
 			<!-- Docker 打包插件 - 跨架構相容配置 -->
 			<plugin>
 				<groupId>com.spotify</groupId>
@@ -152,13 +112,11 @@
 						</goals>
 					</execution>
 				</executions>
-				<!-- 設定 Docker 鏡像的 repository 和 tag -->
 				<configuration>
 					<!-- 強制 Docker 鏡像的 build 和 push (true: 跳過, false: 不跳過)-->
 					<skip>false</skip>
 					<repository>${docker.image.prefix}/${project.artifactId}</repository>
 					<tag>${project.version}</tag>
-					<!-- 設定 Docker 鏡像的 build 參數 -->
 					<buildArgs>
 						<JAR_FILE>${project.build.finalName}.jar</JAR_FILE>
 					</buildArgs>
